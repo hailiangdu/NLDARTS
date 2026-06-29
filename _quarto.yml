@@ -1,0 +1,36 @@
+project:
+  type: book
+  output-dir: _book
+
+book:
+  title: "Nonlinear Dynamics and the Analysis of Real Time Series"
+  author: "Hailiang Du"
+  date: today
+  search: true
+  chapters:
+    - index.qmd
+    - part: parts/part-1-orientation.qmd
+      chapters:
+        - 01-this-book.qmd
+        - 02-time-series-systems-observations.qmd
+    - part: parts/part-2-deterministic-systems.qmd
+      chapters:
+        - 03-language-of-dynamical-systems.qmd
+        - 04-one-dimensional-maps.qmd
+        - 05-two-dimensional-maps.qmd
+        # - 06-flows-and-maps.qmd     # uncomment as you write each chapter
+
+bibliography: references.bib
+
+format:
+  html:
+    theme: cosmo
+    toc: true
+    toc-depth: 2
+    number-sections: true
+    number-depth: 2
+    code-copy: true
+    fig-cap-location: bottom
+  # Uncomment to also build a PDF (requires a LaTeX/TinyTeX installation):
+  # pdf:
+  #   documentclass: scrreprt

@@ -1,0 +1,7 @@
+# Part II — Deterministic Nonlinear Dynamical Systems {.unnumbered}
+
+We now enter the mathematical house, where the truth really is out there.
+
+The systems of this part are deterministic and fully specified: we write down the rule, choose an initial condition, and the entire future follows. Because we know everything about them, we can understand their behaviour completely — and that complete understanding is the whole point. It is the dynamical intuition we will carry, in later parts, back across to real data, where we know almost nothing for certain.
+
+Four chapters build the picture. @sec-language-dynamical-systems fixes the vocabulary — state and state space, maps and flows, orbits, fixed and periodic points, attractors and their basins — and meets the example systems that recur throughout the book. The chapters that follow study one-dimensional maps and the route to chaos; two-dimensional maps, strange attractors and fractals; and finally continuous flows and how they reduce to maps. Together they answer a single question: how can a rule so simple that we can write it on one line generate behaviour so intricate that we cannot predict it?

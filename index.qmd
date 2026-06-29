@@ -1,0 +1,7 @@
+# Preface {.unnumbered}
+
+This is an online book developed from the lecture course *Nonlinear Dynamics and the Analysis of Real Time Series*. It is written for graduate students and practitioners who already have some background in statistics and programming, and who want a more general, geometric view of time series — one that takes nonlinearity and model error seriously.
+
+The book is organised around a single tension: between the mathematical world, where systems are known exactly and every theorem is true, and the real world, where we have only noisy data and models we know to be wrong. The early parts build intuition in the first world; the later parts carry that intuition into the second, where the genuinely hard questions of modelling, prediction, and forecast evaluation live.
+
+A chapter-by-chapter outline appears in the table of contents. We begin, in @sec-this-book, with what the book is for and the attitude it asks you to bring.

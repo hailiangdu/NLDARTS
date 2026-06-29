@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.9.38">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>2&nbsp; Time Series, Systems, and Observations – Non-Linear Dynamics and the Analysis of Real Time Series</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./references.html" rel="next">
+<link href="./01-this-book.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-15634bcf2e68342d4ad2dfa704d543f6.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-367522ac618891c39d4b2ae87ea7600e.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<script src="site_libs/quarto-diagram/mermaid.min.js"></script>
+<script src="site_libs/quarto-diagram/mermaid-init.js"></script>
+<link href="site_libs/quarto-diagram/mermaid.css" rel="stylesheet">
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+</head>
+
+<body class="nav-sidebar floating quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./02-time-series-systems-observations.html"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Time Series, Systems, and Observations</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">Non-Linear Dynamics and the Analysis of Real Time Series</a> 
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Preface</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./01-this-book.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">This Book</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02-time-series-systems-observations.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Time Series, Systems, and Observations</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./references.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">References</span></a>
+  </div>
+</li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#sec-what-is-ts" id="toc-sec-what-is-ts" class="nav-link active" data-scroll-target="#sec-what-is-ts"><span class="header-section-number">2.1</span> What is — and is not — a time series</a></li>
+  <li><a href="#sec-triad" id="toc-sec-triad" class="nav-link" data-scroll-target="#sec-triad"><span class="header-section-number">2.2</span> The system, the time series, and the model</a></li>
+  <li><a href="#sec-measurement" id="toc-sec-measurement" class="nav-link" data-scroll-target="#sec-measurement"><span class="header-section-number">2.3</span> Measurement, noise, and the “true value”</a></li>
+  <li><a href="#sec-det-stoch" id="toc-sec-det-stoch" class="nav-link" data-scroll-target="#sec-det-stoch"><span class="header-section-number">2.4</span> Determinism and stochasticity</a></li>
+  <li><a href="#sec-nonlinear" id="toc-sec-nonlinear" class="nav-link" data-scroll-target="#sec-nonlinear"><span class="header-section-number">2.5</span> What “nonlinear” means</a></li>
+  <li><a href="#looking-ahead" id="toc-looking-ahead" class="nav-link" data-scroll-target="#looking-ahead"><span class="header-section-number">2.6</span> Looking ahead</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title"><span id="sec-time-series-systems" class="quarto-section-identifier"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Time Series, Systems, and Observations</span></span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>The previous chapter argued for an attitude. This one introduces the objects the attitude is about. Before we can analyse a time series we must be clear about what a time series <em>is</em>, how it relates to the system that produced it and the model we use to study it, and what it means for the data to be “noisy.” We then meet the two dichotomies that organise the whole subject — deterministic versus stochastic, and linear versus nonlinear. The chapter is deliberately fussy about distinctions that are easy to blur and expensive to confuse.</p>
+<section id="sec-what-is-ts" class="level2" data-number="2.1">
+<h2 data-number="2.1" class="anchored" data-anchor-id="sec-what-is-ts"><span class="header-section-number">2.1</span> What is — and is not — a time series</h2>
+<p>A <strong>time series</strong> is a sequence of data points indexed in time order. We write it <span class="math inline">\(X(t)\)</span> or, when time is a discrete counter, <span class="math inline">\(x_i\)</span> for <span class="math inline">\(i = 1, 2, \dots, n\)</span>. The index may be a physical time (<span class="math inline">\(t \in \mathbb{R}\)</span>) or simply a position in the sequence (<span class="math inline">\(i \in \mathbb{Z}\)</span>); which one we mean rarely matters for the algebra, but it often matters for interpretation.</p>
+<p>What distinguishes a time series from an arbitrary collection of numbers is not the numbers but their <strong>order</strong>. Re-order the values of a genuine time series and you destroy most of what makes it interesting: the relationships between successive values, the trends, the periodicities — the very dynamics we hope to recover. A bag of unordered measurements, say the heights of students in a class, is a <em>data set</em> but not a time series, because nothing is lost by shuffling it. We will later turn this observation into a <em>method</em>: the surrogate-data tests of Part V deliberately shuffle or randomise a series to ask which of its features actually depend on the time ordering.</p>
+<p>Time series are ubiquitous. We may have a time series of <strong>observations</strong> (a thermometer’s daily readings), a time series of <strong>model simulations</strong> (the temperatures a climate model produces), or both — and, disconcertingly, both for the <em>same</em> “time.” The observed and the simulated temperature for next Tuesday are two different numbers attached to a single date. Keeping straight which is which is the subject of the next section.</p>
+<p>One last distinction to plant now: a time series is a finite list of numbers, whereas the <strong>process</strong> that generated it is something else entirely. Much later, discussing stationarity, we will insist that a <em>process</em> can be stationary but a <em>data set</em> cannot — it simply is what it is. For the moment, note only that the data and the thing that made the data are not the same object.</p>
+</section>
+<section id="sec-triad" class="level2" data-number="2.2">
+<h2 data-number="2.2" class="anchored" data-anchor-id="sec-triad"><span class="header-section-number">2.2</span> The system, the time series, and the model</h2>
+<p>It is important not to confuse the <em>system</em> that generates an observation, the <em>time series</em> itself, the <em>model</em> we employ, and the <em>potential time series generated by that model</em>. These are four distinct things, and almost every serious modelling error can be traced to quietly treating two of them as one.</p>
+<p>Let us pin them down.</p>
+<ul>
+<li><p><strong>The system</strong> is the piece of the world we care about — the atmosphere, a population of animals, a financial market. Its <strong>state</strong> is a complete description of its configuration at an instant: where it is and what it is doing. The collection of all possible states is the <strong>state space</strong>, and the state evolves according to the system’s <strong>dynamics</strong> — the rules, whatever they are, that carry one state to the next. We almost never know these rules exactly, and for most real systems we cannot even write the state down. (We develop the language of states, dynamics, maps and flows properly in the next chapter.)</p></li>
+<li><p><strong>The time series</strong> — the data — is a finite collection of numbers obtained by <em>observing</em> the system. An observation is some function of the state, corrupted by measurement error. Writing the state at time <span class="math inline">\(t\)</span> as <span class="math inline">\(x_t\)</span> and the observation as <span class="math inline">\(s_t\)</span>, <span class="math display">\[
+s_t = h(x_t) + \eta_t,
+\]</span> where <span class="math inline">\(h\)</span> is the <strong>observation function</strong> (often we measure only one component, or some combination, of a high-dimensional state) and <span class="math inline">\(\eta_t\)</span> is <strong>observational noise</strong>. The time series is the list <span class="math inline">\(s_1, s_2, \dots, s_n\)</span> — and nothing more. It has only the properties that numbers have.</p></li>
+<li><p><strong>The model</strong> is a human artifact: a set of equations, or a piece of code, intended to capture the relevant dynamics. It has its own state space and its own dynamics <span class="math inline">\(F_{\text{model}}\)</span>, which we <em>do</em> know exactly, because we wrote them down. The whole difficulty of the subject is that, in general, <span class="math inline">\(F_{\text{model}} \neq F_{\text{system}}\)</span>: the model is wrong.</p></li>
+<li><p><strong>The model-generated time series</strong> is what we obtain by running the model and reading off the analogue of our observable. It is a list of numbers like the data, but it issues from the artifact, not from the world.</p></li>
+</ul>
+<div class="cell" data-layout-align="default">
+<div class="cell-output-display">
+<div id="fig-triad" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-triad-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div>
+<pre class="mermaid mermaid-js" data-label="fig-triad">flowchart TB
+  S["THE SYSTEM&lt;br/&gt;state x(t), evolving under&lt;br/&gt;unknown dynamics F_sys"]
+  M["THE MODEL&lt;br/&gt;known dynamics F_mod&lt;br/&gt;(in general F_mod ≠ F_sys)"]
+  D["THE TIME SERIES — data&lt;br/&gt;s(1), …, s(n):&lt;br/&gt;finite, noisy, discrete numbers"]
+  G["MODEL-GENERATED&lt;br/&gt;SERIES (simulated)"]
+  S --&gt;|"observe:  s(t) = h(x(t)) + noise"| D
+  M --&gt;|"run / simulate"| G
+  M -.-&gt;|"intended to represent"| S
+  G &lt;-.-&gt;|"compared with"| D
+</pre>
+</div>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-triad-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;2.1: Four distinct objects and the relations among them. We <em>observe</em> the system — a lossy function of the state, plus noise — to get the data; we <em>run</em> a model to get a model-generated series; and we <em>compare</em> the two, hoping the model (whose dynamics we know, but which generally differ from the system’s) represents the system well enough for our purpose.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>A concrete example fixes the picture. Suppose the system is the atmosphere over a city. Its true state is an unimaginably large object — fields of temperature, pressure, humidity, and wind at every point — evolving under fluid dynamics we cannot solve exactly. Each afternoon a thermometer reports a single rounded number, say <span class="math inline">\(19^{\circ}\mathrm{C}\)</span>; the sequence of such numbers is our time series. To study it we build a model — perhaps a simplified set of differential equations, perhaps the Lorenz system of Part II as a toy — and run it to produce simulated temperatures. Four objects, four very different things: the sky, a list of integers, a box of equations, and the box’s output.</p>
+<p>Why labour the point? Because the confusions are common and costly. Treating model output <em>as if it were observation</em> hides model error and flatters the model. Treating the data <em>as if it were the system</em> forgets that the numbers are noisy, finite, and rounded — that they under-determine the state. And treating the model <em>as the truth</em> is the cardinal sin the previous chapter warned against. We return to each temptation in turn; for now the discipline is simply to name the four objects correctly whenever we reason about them.</p>
+</section>
+<section id="sec-measurement" class="level2" data-number="2.3">
+<h2 data-number="2.3" class="anchored" data-anchor-id="sec-measurement"><span class="header-section-number">2.3</span> Measurement, noise, and the “true value”</h2>
+<p>When we make an observation, the measurement is never exact in a mathematical sense, so there is always some uncertainty as to the “true” value. This deserves to be taken literally.</p>
+<p>First, <strong>observations are inexact.</strong> Every instrument has finite resolution and finite accuracy; every reading is rounded, truncated, and perturbed. The <span class="math inline">\(\eta_t\)</span> in <span class="math inline">\(s_t = h(x_t) + \eta_t\)</span> is not a mathematical decoration but a fact about thermometers, tide gauges, and price feeds. The number in the file is the <em>end</em> of a chain — sensor, electronics, rounding, transcription — and the “true value” <span class="math inline">\(h(x_t)\)</span> sits somewhere behind it, never directly seen.</p>
+<p>Second, <strong>observations are partial.</strong> The function <span class="math inline">\(h\)</span> usually throws information away: we measure temperature at one station, not the whole atmospheric state; we record a closing price, not the full order book. A great deal of the book’s machinery — state-space reconstruction and Takens’ theorem in Part IV — exists precisely because a scalar observation is a thin slice of a high-dimensional state.</p>
+<p>Third, <strong>data are discrete.</strong> Real data are, almost always, integers: counts, or values rounded to a fixed number of digits. The smooth real-valued <span class="math inline">\(x_t\)</span> of our equations is an idealisation; the file contains a lattice of rounded numbers, and that discreteness can matter. It caps the resolution of any reconstruction, and it surfaces immediately in the symbol-counting diagnostics we meet in the chapter on initial data analysis.</p>
+<p>It is worth distinguishing two ways noise can enter, because they behave very differently.</p>
+<ul>
+<li><strong>Observational noise</strong> affects only the observations. The state evolves cleanly, <span class="math inline">\(x_{t+1} = F(x_t)\)</span>, and the corruption enters at the moment of measurement, <span class="math inline">\(s_t = h(x_t) + \eta_t\)</span>. Yesterday’s measurement error does not change today’s state.</li>
+<li><strong>Dynamical</strong> (or <strong>system</strong>) <strong>noise</strong> affects the state itself, <span class="math inline">\(x_{t+1} = F(x_t, \delta_t)\)</span>, so a perturbation today is carried forward by the dynamics and shapes the entire future trajectory.</li>
+</ul>
+<p>Reality almost always contains both, and they are not interchangeable: one corrupts our <em>view</em> of the system, the other corrupts the system’s <em>evolution</em>. We will mostly foreground observational noise, returning to dynamical noise where it earns its keep, but the reader should hold on to the difference from the start.</p>
+</section>
+<section id="sec-det-stoch" class="level2" data-number="2.4">
+<h2 data-number="2.4" class="anchored" data-anchor-id="sec-det-stoch"><span class="header-section-number">2.4</span> Determinism and stochasticity</h2>
+<p>We can now state the first great dichotomy cleanly. It concerns the <strong>dynamics</strong> — the rule that takes the present state to the next.</p>
+<ul>
+<li>A system is <strong>deterministic</strong> if the dynamics together with the initial condition fix the future unambiguously: given <span class="math inline">\(x_0\)</span> and the rule <span class="math inline">\(F\)</span>, the entire trajectory <span class="math inline">\(x_0, x_1, x_2, \dots\)</span> is determined, with no role for chance.</li>
+<li>A system is <strong>stochastic</strong> if it evolves with genuine randomness: even given the present state exactly, the next state is drawn from a distribution.</li>
+</ul>
+<p>Two simple models make the contrast vivid. The first is the <strong>AR(1)</strong> process, <span class="math display">\[
+x_{i+1} = 0.7\,x_i + \epsilon_i, \qquad \epsilon_i \sim N(0, 0.25^2),
+\]</span> which is stochastic: the white-noise term <span class="math inline">\(\epsilon_i\)</span> injects fresh randomness at every step. The second is the <strong>logistic map</strong>, <span class="math display">\[
+x_{i+1} = 4\,x_i\,(1 - x_i),
+\]</span> which is deterministic: once <span class="math inline">\(x_0\)</span> is fixed there is nothing random anywhere, and the same <span class="math inline">\(x_0\)</span> always reproduces exactly the same sequence. In code the difference is one line — a call to a random number generator, or not:</p>
+<div id="3ee38a83" class="cell" data-execution_count="2">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> simulate_ar1(n, phi<span class="op">=</span><span class="fl">0.7</span>, sigma<span class="op">=</span><span class="fl">0.25</span>, x0<span class="op">=</span><span class="fl">0.0</span>):</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">"Stochastic AR(1):  x[i+1] = phi*x[i] + eps,  eps ~ N(0, sigma^2)."</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>    x <span class="op">=</span> np.empty(n)<span class="op">;</span> x[<span class="dv">0</span>] <span class="op">=</span> x0</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>    eps <span class="op">=</span> rng.normal(<span class="fl">0.0</span>, sigma, size<span class="op">=</span>n)          <span class="co"># randomness enters here</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">1</span>, n):</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>        x[i] <span class="op">=</span> phi <span class="op">*</span> x[i<span class="op">-</span><span class="dv">1</span>] <span class="op">+</span> eps[i]</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> x</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> simulate_logistic(n, a<span class="op">=</span><span class="fl">4.0</span>, x0<span class="op">=</span><span class="fl">0.314</span>):</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>    <span class="co">"Deterministic logistic map:  x[i+1] = a*x[i]*(1 - x[i])."</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>    x <span class="op">=</span> np.empty(n)<span class="op">;</span> x[<span class="dv">0</span>] <span class="op">=</span> x0</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">1</span>, n):</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>        x[i] <span class="op">=</span> a <span class="op">*</span> x[i<span class="op">-</span><span class="dv">1</span>] <span class="op">*</span> (<span class="dv">1</span> <span class="op">-</span> x[i<span class="op">-</span><span class="dv">1</span>])           <span class="co"># no randomness anywhere</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> x</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div id="cell-fig-ts-compare" class="cell" data-execution_count="3">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>n <span class="op">=</span> <span class="dv">160</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>ar, lg <span class="op">=</span> simulate_ar1(n), simulate_logistic(n)</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(<span class="dv">2</span>, <span class="dv">1</span>, figsize<span class="op">=</span>(<span class="dv">8</span>, <span class="fl">4.4</span>), sharex<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>ax[<span class="dv">0</span>].plot(ar, lw<span class="op">=</span><span class="fl">1.1</span>, color<span class="op">=</span><span class="st">"#1f6feb"</span>)</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>ax[<span class="dv">0</span>].set_title(<span class="vs">r"</span><span class="kw">(</span><span class="vs">a</span><span class="kw">)</span><span class="vs"> stochastic: </span><span class="dv">$</span><span class="vs">x_{i</span><span class="op">+</span><span class="vs">1}=0</span><span class="dv">.</span><span class="vs">7</span><span class="ch">\,</span><span class="vs">x_i</span><span class="op">+</span><span class="er">\</span><span class="vs">epsilon_i,</span><span class="ch">\ </span><span class="er">\</span><span class="vs">epsilon_i</span><span class="dv">\s</span><span class="vs">im N</span><span class="kw">(</span><span class="vs">0,0</span><span class="dv">.</span><span class="vs">25</span><span class="dv">^</span><span class="vs">2</span><span class="kw">)</span><span class="dv">$</span><span class="vs">"</span>,</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>                fontsize<span class="op">=</span><span class="dv">10</span>, loc<span class="op">=</span><span class="st">"left"</span>)</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>ax[<span class="dv">0</span>].set_ylabel(<span class="vs">r"</span><span class="dv">$</span><span class="vs">x_i</span><span class="dv">$</span><span class="vs">"</span>)</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>ax[<span class="dv">1</span>].plot(lg, lw<span class="op">=</span><span class="fl">1.1</span>, color<span class="op">=</span><span class="st">"#cf222e"</span>)</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>ax[<span class="dv">1</span>].set_title(<span class="vs">r"</span><span class="kw">(</span><span class="vs">b</span><span class="kw">)</span><span class="vs"> deterministic: </span><span class="dv">$</span><span class="vs">x_{i</span><span class="op">+</span><span class="vs">1}=4</span><span class="ch">\,</span><span class="vs">x_i</span><span class="kw">(</span><span class="vs">1-x_i</span><span class="kw">)</span><span class="dv">$</span><span class="vs">"</span>, fontsize<span class="op">=</span><span class="dv">10</span>, loc<span class="op">=</span><span class="st">"left"</span>)</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>ax[<span class="dv">1</span>].set_ylabel(<span class="vs">r"</span><span class="dv">$</span><span class="vs">x_i</span><span class="dv">$</span><span class="vs">"</span>)<span class="op">;</span> ax[<span class="dv">1</span>].set_xlabel(<span class="vs">r"time index </span><span class="dv">$</span><span class="vs">i</span><span class="dv">$</span><span class="vs">"</span>)</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>fig.tight_layout()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display">
+<div id="fig-ts-compare" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-ts-compare-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="02-time-series-systems-observations_files/figure-html/fig-ts-compare-output-1.png" width="1024" height="556" class="figure-img">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ts-compare-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;2.2: Two series of the same length. (a) the stochastic AR(1) process; (b) the deterministic logistic map. By eye, neither is obviously ‘more random’ than the other.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>Look at <a href="#fig-ts-compare" class="quarto-xref">Figure&nbsp;<span>2.2</span></a>. Both panels wander irregularly; neither obviously “looks more random” than the other. This is the first lesson, and it is genuinely surprising the first time one meets it: <strong>a deterministic system can produce a series every bit as erratic as a stochastic one.</strong> Irregularity to the eye is no evidence of randomness in the mechanism.</p>
+<p>How, then, can we tell them apart? Not from the time plot, but from the <em>geometry of succession</em>. Plot each value against the one before it — <span class="math inline">\(x_{i+1}\)</span> against <span class="math inline">\(x_i\)</span>, a <strong>return map</strong> — and the two mechanisms separate at once.</p>
+<div id="cell-fig-return-maps" class="cell" data-execution_count="4">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>N <span class="op">=</span> <span class="dv">1000</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>arN, lgN <span class="op">=</span> simulate_ar1(N), simulate_logistic(N)</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(<span class="dv">1</span>, <span class="dv">2</span>, figsize<span class="op">=</span>(<span class="dv">8</span>, <span class="fl">4.0</span>))</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>ax[<span class="dv">0</span>].scatter(arN[:<span class="op">-</span><span class="dv">1</span>], arN[<span class="dv">1</span>:], s<span class="op">=</span><span class="dv">6</span>, alpha<span class="op">=</span><span class="fl">0.5</span>, color<span class="op">=</span><span class="st">"#1f6feb"</span>)</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>ax[<span class="dv">0</span>].set_title(<span class="st">"(a) AR(1): a fuzzy cloud"</span>, fontsize<span class="op">=</span><span class="dv">10</span>, loc<span class="op">=</span><span class="st">"left"</span>)</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>ax[<span class="dv">0</span>].set_xlabel(<span class="vs">r"</span><span class="dv">$</span><span class="vs">x_i</span><span class="dv">$</span><span class="vs">"</span>)<span class="op">;</span> ax[<span class="dv">0</span>].set_ylabel(<span class="vs">r"</span><span class="dv">$</span><span class="vs">x_{i</span><span class="op">+</span><span class="vs">1}</span><span class="dv">$</span><span class="vs">"</span>)</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>ax[<span class="dv">1</span>].scatter(lgN[:<span class="op">-</span><span class="dv">1</span>], lgN[<span class="dv">1</span>:], s<span class="op">=</span><span class="dv">6</span>, alpha<span class="op">=</span><span class="fl">0.6</span>, color<span class="op">=</span><span class="st">"#cf222e"</span>)</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>xx <span class="op">=</span> np.linspace(<span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">400</span>)</span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>ax[<span class="dv">1</span>].plot(xx, <span class="dv">4</span><span class="op">*</span>xx<span class="op">*</span>(<span class="dv">1</span><span class="op">-</span>xx), <span class="st">"k--"</span>, lw<span class="op">=</span><span class="fl">0.8</span>, alpha<span class="op">=</span><span class="fl">0.7</span>, label<span class="op">=</span><span class="vs">r"</span><span class="dv">$</span><span class="vs">y=4x</span><span class="kw">(</span><span class="vs">1-x</span><span class="kw">)</span><span class="dv">$</span><span class="vs">"</span>)</span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>ax[<span class="dv">1</span>].set_title(<span class="st">"(b) logistic: a sharp parabola"</span>, fontsize<span class="op">=</span><span class="dv">10</span>, loc<span class="op">=</span><span class="st">"left"</span>)</span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>ax[<span class="dv">1</span>].set_xlabel(<span class="vs">r"</span><span class="dv">$</span><span class="vs">x_i</span><span class="dv">$</span><span class="vs">"</span>)<span class="op">;</span> ax[<span class="dv">1</span>].set_ylabel(<span class="vs">r"</span><span class="dv">$</span><span class="vs">x_{i</span><span class="op">+</span><span class="vs">1}</span><span class="dv">$</span><span class="vs">"</span>)</span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>ax[<span class="dv">1</span>].legend(loc<span class="op">=</span><span class="st">"lower center"</span>, fontsize<span class="op">=</span><span class="dv">9</span>, frameon<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>fig.tight_layout()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display">
+<div id="fig-return-maps" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-return-maps-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="02-time-series-systems-observations_files/figure-html/fig-return-maps-output-1.png" width="1024" height="504" class="figure-img">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-return-maps-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;2.3: Return maps <span class="math inline">\(x_{i+1}\)</span> versus <span class="math inline">\(x_i\)</span>. (a) the stochastic AR(1) fills a fuzzy cloud; (b) the deterministic logistic map lies exactly on the parabola <span class="math inline">\(y=4x(1-x)\)</span>. Structure invisible in time becomes obvious in state space.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>In <a href="#fig-return-maps" class="quarto-xref">Figure&nbsp;<span>2.3</span></a> the stochastic AR(1) fills a fuzzy elliptical cloud: knowing <span class="math inline">\(x_i\)</span> constrains <span class="math inline">\(x_{i+1}\)</span> only loosely, and the spread of the cloud is exactly the noise. The deterministic logistic map, by contrast, lays its points on a razor-thin parabola — the graph of <span class="math inline">\(x_{i+1} = 4x_i(1-x_i)\)</span> — because <span class="math inline">\(x_{i+1}\)</span> is an <em>exact function</em> of <span class="math inline">\(x_i\)</span>. The “random-looking” series of panel (b) was hiding a rigid rule in plain sight; we had only to look in the right coordinates. This single picture previews the book’s central method: when the dynamics is deterministic, structure that is invisible in time becomes visible in <strong>state space</strong>, and prediction in time becomes interpolation in space (Part V).</p>
+<p>This brings us to a distinction that the words “random” and “unpredictable” constantly blur, and that we will hold apart for the rest of the book.</p>
+<p>Consider a die. Its tumble is governed by deterministic Newtonian mechanics; in principle the dynamics and the initial throw fix the outcome. Yet we treat the die as random — and rightly so, for practical purposes — because we cannot measure the throw precisely enough, and the dynamics magnifies the tiniest difference into a different face. The die is <strong>deterministic in mechanism but unpredictable in practice</strong>, a foretaste of <em>chaos</em>, which is exactly this combination (Part III).</p>
+<p>So <strong>determinism is a property of the generating mechanism, whereas predictability is a property of our ability to forecast given finite, noisy information.</strong> They are related but not the same, and all four combinations occur:</p>
+<div id="tbl-det-pred" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-det-pred-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;2.1: Determinism is about mechanism; predictability is about our forecasting ability. The two axes are independent.
+</figcaption>
+<div aria-describedby="tbl-det-pred-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 14%">
+<col style="width: 43%">
+<col style="width: 41%">
+</colgroup>
+<thead>
+<tr class="header">
+<th></th>
+<th>predictable in practice</th>
+<th>unpredictable in practice</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>deterministic</strong></td>
+<td>a stable equilibrium; short-range planetary motion</td>
+<td>the logistic map; a tumbling die; weather far ahead</td>
+</tr>
+<tr class="even">
+<td><strong>stochastic</strong></td>
+<td>AR(1) with small noise (next step tightly constrained)</td>
+<td>a fair coin; a random walk far ahead</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>Two consequences follow. First, calling a system “random” is often a <em>modelling choice</em> that reflects our ignorance or our convenience, not a metaphysical verdict on the world: we routinely model a deterministic-but-unpredictable system stochastically because it is the honest and tractable thing to do. Second — and this is the engine of the whole subject — the deterministic systems we study in the coming chapters are not chosen because the world is secretly deterministic, but because understanding <em>how</em> a known deterministic rule manufactures unpredictability teaches us what to expect, and what to measure, when we face real data whose rule we do not know.</p>
+</section>
+<section id="sec-nonlinear" class="level2" data-number="2.5">
+<h2 data-number="2.5" class="anchored" data-anchor-id="sec-nonlinear"><span class="header-section-number">2.5</span> What “nonlinear” means</h2>
+<p>The second dichotomy is <strong>linear versus nonlinear</strong>, and here we must, with the course, cheat a little — but honestly. We define a <strong>linear</strong> dynamics as one whose evolution depends only linearly on the variables, and we define <strong>nonlinear</strong> as everything else: anything that is not linear.</p>
+<p>This is an honest definition and a deeply unsatisfying one. It is, as the course puts it, like trying to build the biology of “non-elephants”: the category is enormous and heterogeneous, unified only by what it excludes. Linear systems are a vanishingly special case — a thin, exactly soluble slice — and “nonlinear” sweeps together everything from the gentle to the wild, with no common equation and no single theory. This is precisely why the subject proceeds, as the next chapters do, by studying a small bestiary of representative example systems rather than one grand framework. The examples are our “non-elephants.”</p>
+<p>Why does the distinction matter so much, and why do statisticians love the linear case so dearly? The deepest reason is a closure property: <strong>under linear dynamics, Gaussian uncertainty stays Gaussian.</strong> If our uncertainty about the state is described by a normal distribution and the dynamics is linear, then our uncertainty remains normal for all time — and a normal distribution is pinned down completely by just two objects, its mean and its covariance. The whole of our uncertainty then propagates by elementary linear algebra. Let us make this precise.</p>
+<div id="thm-gaussian-affine" class="theorem">
+<p><span class="theorem-title"><strong>Theorem 2.1 (Affine maps preserve normality)</strong></span> Let <span class="math inline">\(X \sim N(\mu, \sigma^2)\)</span> and <span class="math inline">\(Y = aX + b\)</span> with <span class="math inline">\(a \neq 0\)</span>. Then <span class="math inline">\(Y \sim N\!\big(a\mu + b,\; a^2\sigma^2\big)\)</span>. More generally, if <span class="math inline">\(\mathbf{X} \sim N(\boldsymbol\mu, \Sigma)\)</span> is a random vector in <span class="math inline">\(\mathbb{R}^n\)</span> and <span class="math inline">\(\mathbf{Y} = A\mathbf{X} + \mathbf{b}\)</span> for a matrix <span class="math inline">\(A \in \mathbb{R}^{m\times n}\)</span> and a vector <span class="math inline">\(\mathbf{b}\in\mathbb{R}^m\)</span>, then <span class="math display">\[
+\mathbf{Y} \sim N\!\big(A\boldsymbol\mu + \mathbf{b},\; A\,\Sigma\,A^{\mathsf T}\big).
+\]</span></p>
+</div>
+<div class="proof">
+<p><span class="proof-title"><em>Proof</em>. </span>For the scalar case, recall the moment generating function of <span class="math inline">\(X\sim N(\mu,\sigma^2)\)</span>, namely <span class="math inline">\(M_X(t)=\exp\!\big(\mu t + \tfrac12\sigma^2 t^2\big)\)</span>. Then <span class="math display">\[
+M_Y(t) = \mathbb{E}\,e^{t(aX+b)} = e^{bt}\,M_X(at) = \exp\!\Big((a\mu+b)\,t + \tfrac12 a^2\sigma^2\, t^2\Big),
+\]</span> which is the moment generating function of <span class="math inline">\(N(a\mu+b,\; a^2\sigma^2)\)</span>. Since the moment generating function determines the distribution, the claim follows.</p>
+<p>For the vector case the characteristic function is the clean tool, because it handles any <span class="math inline">\(A\)</span> — even non-square or singular. For <span class="math inline">\(\mathbf{X}\sim N(\boldsymbol\mu,\Sigma)\)</span>, <span class="math display">\[
+\varphi_{\mathbf X}(\mathbf t) = \mathbb{E}\,\exp\!\big(i\,\mathbf t^{\mathsf T}\mathbf X\big) = \exp\!\Big(i\,\mathbf t^{\mathsf T}\boldsymbol\mu - \tfrac12\,\mathbf t^{\mathsf T}\Sigma\,\mathbf t\Big).
+\]</span> Therefore <span class="math display">\[
+\varphi_{\mathbf Y}(\mathbf t)
+= \mathbb{E}\,\exp\!\big(i\,\mathbf t^{\mathsf T}(A\mathbf X + \mathbf b)\big)
+= e^{\,i\,\mathbf t^{\mathsf T}\mathbf b}\,\varphi_{\mathbf X}\!\big(A^{\mathsf T}\mathbf t\big)
+= \exp\!\Big(i\,\mathbf t^{\mathsf T}(A\boldsymbol\mu+\mathbf b) - \tfrac12\,\mathbf t^{\mathsf T}\big(A\Sigma A^{\mathsf T}\big)\mathbf t\Big),
+\]</span> which is precisely the characteristic function of <span class="math inline">\(N\!\big(A\boldsymbol\mu+\mathbf b,\; A\Sigma A^{\mathsf T}\big)\)</span>.</p>
+</div>
+<p>The dynamical payoff is immediate. Take a linear stochastic system with Gaussian dynamical noise, <span class="math display">\[
+x_{t+1} = A\,x_t + b + w_t, \qquad w_t \sim N(0, Q)\ \text{independent},
+\]</span> and a Gaussian initial uncertainty <span class="math inline">\(x_0 \sim N(\mu_0, \Sigma_0)\)</span>. Because an affine image of a Gaussian is Gaussian (<a href="#thm-gaussian-affine" class="quarto-xref">Theorem&nbsp;<span>2.1</span></a>) and a sum of independent Gaussians is Gaussian, induction shows that <span class="math inline">\(x_t\)</span> is Gaussian for <em>every</em> <span class="math inline">\(t\)</span>, with <span class="math display">\[
+\mu_{t+1} = A\,\mu_t + b, \qquad \Sigma_{t+1} = A\,\Sigma_t\, A^{\mathsf T} + Q.
+\]</span> The entire predictive distribution, at every lead time, is captured exactly by a mean vector and a covariance matrix that march forward in two lines of linear algebra. This closure is the quiet engine behind an enormous amount of classical practice — the Kalman filter, linear least-squares forecasting, the comfortable world in which “the answer” is a mean and an error bar.</p>
+<p>Nonlinearity shatters the closure. Push a Gaussian through a nonlinear map and the result is, in general, <strong>not</strong> Gaussian: it may be skewed, multimodal, or splayed across a fractal set.</p>
+<div id="cell-fig-gaussian-pushforward" class="cell" data-execution_count="5">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>M <span class="op">=</span> <span class="dv">200_000</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>x0 <span class="op">=</span> rng.normal(<span class="fl">0.5</span>, <span class="fl">0.12</span>, size<span class="op">=</span>M)</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>y_lin <span class="op">=</span> <span class="fl">0.6</span> <span class="op">*</span> x0 <span class="op">+</span> <span class="fl">0.2</span>          <span class="co"># affine: still Gaussian</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>y_log <span class="op">=</span> <span class="fl">4.0</span> <span class="op">*</span> x0 <span class="op">*</span> (<span class="dv">1</span> <span class="op">-</span> x0)     <span class="co"># logistic: folded, non-Gaussian</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> gpdf(x, mu, sd):</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> np.exp(<span class="op">-</span><span class="fl">0.5</span><span class="op">*</span>((x<span class="op">-</span>mu)<span class="op">/</span>sd)<span class="op">**</span><span class="dv">2</span>) <span class="op">/</span> (sd<span class="op">*</span>np.sqrt(<span class="dv">2</span><span class="op">*</span>np.pi))</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(<span class="dv">1</span>, <span class="dv">3</span>, figsize<span class="op">=</span>(<span class="fl">9.5</span>, <span class="fl">3.3</span>))</span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>ax[<span class="dv">0</span>].hist(x0, bins<span class="op">=</span><span class="dv">80</span>, density<span class="op">=</span><span class="va">True</span>, color<span class="op">=</span><span class="st">"#8b949e"</span>, alpha<span class="op">=</span><span class="fl">0.7</span>)</span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>g <span class="op">=</span> np.linspace(x0.<span class="bu">min</span>(), x0.<span class="bu">max</span>(), <span class="dv">300</span>)<span class="op">;</span> ax[<span class="dv">0</span>].plot(g, gpdf(g, <span class="fl">0.5</span>, <span class="fl">0.12</span>), <span class="st">"k"</span>, lw<span class="op">=</span><span class="fl">1.4</span>)</span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>ax[<span class="dv">0</span>].set_title(<span class="vs">r"initial </span><span class="dv">$</span><span class="vs">X</span><span class="dv">\s</span><span class="vs">im N</span><span class="kw">(</span><span class="vs">0</span><span class="dv">.</span><span class="vs">5,0</span><span class="dv">.</span><span class="vs">12</span><span class="dv">^</span><span class="vs">2</span><span class="kw">)</span><span class="dv">$</span><span class="vs">"</span>, fontsize<span class="op">=</span><span class="dv">10</span>)<span class="op">;</span> ax[<span class="dv">0</span>].set_xlabel(<span class="st">"$x$"</span>)</span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>ax[<span class="dv">1</span>].hist(y_lin, bins<span class="op">=</span><span class="dv">80</span>, density<span class="op">=</span><span class="va">True</span>, color<span class="op">=</span><span class="st">"#1f6feb"</span>, alpha<span class="op">=</span><span class="fl">0.55</span>)</span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>g <span class="op">=</span> np.linspace(y_lin.<span class="bu">min</span>(), y_lin.<span class="bu">max</span>(), <span class="dv">300</span>)</span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a>ax[<span class="dv">1</span>].plot(g, gpdf(g, <span class="fl">0.6</span><span class="op">*</span><span class="fl">0.5</span><span class="op">+</span><span class="fl">0.2</span>, <span class="fl">0.6</span><span class="op">*</span><span class="fl">0.12</span>), <span class="st">"k"</span>, lw<span class="op">=</span><span class="fl">1.4</span>, label<span class="op">=</span><span class="st">"Gaussian fit"</span>)</span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a>ax[<span class="dv">1</span>].set_title(<span class="vs">r"after affine </span><span class="dv">$</span><span class="vs">y=0</span><span class="dv">.</span><span class="vs">6x</span><span class="op">+</span><span class="vs">0</span><span class="dv">.</span><span class="vs">2</span><span class="dv">$</span><span class="vs">"</span>, fontsize<span class="op">=</span><span class="dv">10</span>)</span>
+<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a>ax[<span class="dv">1</span>].set_xlabel(<span class="st">"$y$"</span>)<span class="op">;</span> ax[<span class="dv">1</span>].legend(fontsize<span class="op">=</span><span class="dv">8</span>, frameon<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a>ax[<span class="dv">2</span>].hist(y_log, bins<span class="op">=</span><span class="dv">80</span>, density<span class="op">=</span><span class="va">True</span>, color<span class="op">=</span><span class="st">"#cf222e"</span>, alpha<span class="op">=</span><span class="fl">0.55</span>)</span>
+<span id="cb4-21"><a href="#cb4-21" aria-hidden="true" tabindex="-1"></a>m, s <span class="op">=</span> y_log.mean(), y_log.std()<span class="op">;</span> g <span class="op">=</span> np.linspace(y_log.<span class="bu">min</span>(), <span class="fl">1.0</span>, <span class="dv">300</span>)</span>
+<span id="cb4-22"><a href="#cb4-22" aria-hidden="true" tabindex="-1"></a>ax[<span class="dv">2</span>].plot(g, gpdf(g, m, s), <span class="st">"k"</span>, lw<span class="op">=</span><span class="fl">1.4</span>, label<span class="op">=</span><span class="st">"Gaussian,</span><span class="ch">\n</span><span class="st">same mean/var"</span>)</span>
+<span id="cb4-23"><a href="#cb4-23" aria-hidden="true" tabindex="-1"></a>ax[<span class="dv">2</span>].set_title(<span class="vs">r"after logistic </span><span class="dv">$</span><span class="vs">y=4x</span><span class="kw">(</span><span class="vs">1-x</span><span class="kw">)</span><span class="dv">$</span><span class="vs">"</span>, fontsize<span class="op">=</span><span class="dv">10</span>)</span>
+<span id="cb4-24"><a href="#cb4-24" aria-hidden="true" tabindex="-1"></a>ax[<span class="dv">2</span>].set_xlabel(<span class="st">"$y$"</span>)<span class="op">;</span> ax[<span class="dv">2</span>].legend(fontsize<span class="op">=</span><span class="dv">8</span>, frameon<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb4-25"><a href="#cb4-25" aria-hidden="true" tabindex="-1"></a>fig.tight_layout()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display">
+<div id="fig-gaussian-pushforward" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-gaussian-pushforward-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="02-time-series-systems-observations_files/figure-html/fig-gaussian-pushforward-output-1.png" width="1215" height="413" class="figure-img">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-gaussian-pushforward-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;2.4: Push-forward of a Gaussian. An initial <span class="math inline">\(N(0.5,0.12^2)\)</span> (left) stays a tidy bell under the affine map (middle), but the logistic map folds it onto itself (right): the map sends <span class="math inline">\(0.5\pm d\)</span> to the same value <span class="math inline">\(1-4d^2\)</span>, so the two tails pile up against the maximum at <span class="math inline">\(y=1\)</span>, and no mean-and-variance can describe the result.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p><a href="#fig-gaussian-pushforward" class="quarto-xref">Figure&nbsp;<span>2.4</span></a> shows the contrast in miniature. An initial <span class="math inline">\(N(0.5, 0.12^2)\)</span> cloud remains a tidy bell after the affine map <span class="math inline">\(y = 0.6x + 0.2\)</span>, exactly as <a href="#thm-gaussian-affine" class="quarto-xref">Theorem&nbsp;<span>2.1</span></a> promises. But after a single step of the logistic map <span class="math inline">\(y = 4x(1-x)\)</span> it is folded onto itself: the map sends <span class="math inline">\(0.5 \pm d\)</span> to the same value <span class="math inline">\(1 - 4d^2\)</span>, so the two tails of the Gaussian pile up against the maximum at <span class="math inline">\(y = 1\)</span>, producing a strongly skewed distribution that no mean and variance can describe. (The map is two-to-one, and it is the folding that does the damage — the same folding we will meet again, in two dimensions, as the mechanism behind strange attractors.)</p>
+<p>Once the distribution is no longer Gaussian, a mean and a covariance no longer tell the whole story, and propagating uncertainty stops being a matter of linear algebra. <em>Coping with that loss is, to a large extent, what the rest of this book is about</em>: linearising the dynamics through the Jacobian and asking how long the approximation survives (Part III); abandoning densities for ensembles of trajectories (Part VI); and learning to score the resulting forecasts honestly when they are anything but normal (Part VII).</p>
+</section>
+<section id="looking-ahead" class="level2" data-number="2.6">
+<h2 data-number="2.6" class="anchored" data-anchor-id="looking-ahead"><span class="header-section-number">2.6</span> Looking ahead</h2>
+<p>We now have the cast of characters — system, observations, model, model output — and the two axes along which the book moves: deterministic versus stochastic, and linear versus nonlinear. The next chapters enter the mathematical house in earnest, building the language of dynamical systems and a small bestiary of maps and flows whose behaviour we can understand completely. We do so not because the world is so simple, but because that complete understanding is the dynamical insight we will carry back across to the world, which is not.</p>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="./01-this-book.html" class="pagination-link" aria-label="This Book">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">This Book</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./references.html" class="pagination-link" aria-label="References">
+        <span class="nav-page-text">References</span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

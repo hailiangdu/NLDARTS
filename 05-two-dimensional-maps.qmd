@@ -1,0 +1,226 @@
+---
+execute:
+  freeze: auto
+---
+
+# Two-Dimensional Maps, Attractors, and Fractals {#sec-two-dimensional-maps}
+
+```{python}
+#| echo: false
+#| warning: false
+import numpy as np
+import matplotlib.pyplot as plt
+
+plt.rcParams.update({
+    "figure.dpi": 130, "font.size": 11,
+    "axes.spines.top": False, "axes.spines.right": False,
+    "axes.grid": True, "grid.alpha": 0.25,
+})
+rng = np.random.default_rng(7)
+
+a_h, b_h = 1.4, 0.3
+def henon(x, y, a=a_h, b=b_h):
+    "One step of the Hénon map (works on scalars or arrays)."
+    return 1 - a*x*x + y, b*x
+```
+
+Adding a second dimension changes everything. In one dimension a map can stretch (and so be sensitive) only by also folding, because there is nowhere else for an over-long interval to go; that folding made the logistic map two-to-one and destroyed its invertibility. In two dimensions a map can stretch in one direction while *contracting* in another, folding the stretched sheet back over itself without ever gluing two points together. The result is a map that is smooth, invertible, and area-shrinking, yet chaotic — and whose attractor is neither a point nor a curve nor a region, but a **fractal**. This chapter develops the canonical example, the Hénon map, deriving its Jacobian, its fixed points and their saddle structure, and the self-similar geometry of its attractor.
+
+## The Hénon map {#sec-henon}
+
+In 1976 Michel Hénon sought the simplest possible map that would reproduce the essential features of the Lorenz attractor — which we meet as a flow in the next chapter — while being easy enough to iterate millions of times and magnify. He arrived at
+$$
+x_{n+1} = 1 - a\,x_n^2 + y_n, \qquad y_{n+1} = b\,x_n,
+$$
+with the now-classic parameters $a = 1.4$ and $b = 0.3$. It is about as plain as a nonlinear map can be: one quadratic term, everything else linear. The single nonlinearity, $-a x^2$, is the same downward bend we met in the logistic map; indeed, setting $b=0$ collapses the second coordinate ($y_{n+1}=0$) and leaves the one-dimensional quadratic map $x_{n+1}=1-ax_n^2$, which is conjugate to the logistic map of @sec-one-dimensional-maps. The parameter $b$ measures how much the map remembers of its past — it feeds $x_n$ forward into $y_{n+1}$ — and, as we shall see, it controls the *thickness* of the attractor.
+
+## Stretching and folding: the engine of chaos {#sec-stretch-fold}
+
+Hénon did not pull his map out of the air. He built it as a composition of three geometrically transparent operations — a bend, a contraction, and a reflection — that together realise the universal recipe for chaos: **stretch and fold**. Stretching pulls nearby states apart (this is sensitivity); folding bends the stretched material back so the motion stays bounded (this keeps it on an attractor).
+
+Apply, in turn,
+$$
+\begin{aligned}
+T_1\ (\text{bend}):\quad & x' = x, & y' &= y + 1 - a x^2,\\
+T_2\ (\text{contract}):\quad & x'' = b\,x', & y'' &= y',\\
+T_3\ (\text{reflect}):\quad & x''' = y'', & y''' &= x''.
+\end{aligned}
+$$
+Composing them, $T_3\circ T_2\circ T_1$ sends $(x,y)$ to $\big(y + 1 - a x^2,\; b x\big)$ — exactly the Hénon map. The first map bends a horizontal strip into a parabolic arch; the second squeezes the arch in the $x$-direction (this is the area contraction); the third swaps the axes, laying the thinned arch down and folding it back across itself.
+
+```{python}
+#| label: fig-decomposition
+#| fig-cap: "The Hénon map as bend–contract–reflect, applied to a horizontal strip (coloured by initial $x$). $T_1$ bends the strip into an arch; $T_2$ contracts it in $x$ (the area-shrinking step); $T_3$ swaps the axes, folding the thinned arch back over itself. The composition is the Hénon map."
+#| code-fold: true
+nx, ny = 70, 22
+gx, gy = np.meshgrid(np.linspace(-1.5, 1.5, nx), np.linspace(-0.4, 0.4, ny))
+X0, Y0 = gx.ravel(), gy.ravel(); col = X0
+X1, Y1 = X0, Y0 + 1 - a_h*X0**2          # T1 bend
+X2, Y2 = b_h*X1, Y1                       # T2 contract in x
+X3, Y3 = Y2, X2                           # T3 reflect (swap) = Henon image
+
+fig, ax = plt.subplots(1, 4, figsize=(12.5, 3.6))
+for a_, (XX, YY, ttl) in zip(ax, [
+        (X0, Y0, "original region"),
+        (X1, Y1, r"$T_1$: bend  $y\,'=y+1-ax^2$"),
+        (X2, Y2, r"$T_2$: contract  $x\,''=bx\,'$"),
+        (X3, Y3, r"$T_3$: reflect (swap) $=$ Hénon")]):
+    a_.scatter(XX, YY, c=col, s=3, cmap="coolwarm")
+    a_.set_title(ttl, fontsize=9, loc="left")
+    a_.set_xlim(-2.7, 1.7); a_.set_ylim(-2.7, 1.7); a_.set_aspect("equal")
+    a_.set_xlabel("x"); a_.set_ylabel("y")
+fig.tight_layout()
+```
+
+Iterate this stretch-and-fold not once but many times and a small blob of nearby states is drawn out into an ever-longer, ever-thinner filament that folds again and again, converging onto a fixed shape — the attractor. The folding is what distinguishes two dimensions from one: because the map is invertible, the filament never merges with itself; it only ever comes *close*, stacking into infinitely many layers. That stacking is the origin of the fractal.
+
+## The Jacobian, invertibility, and area contraction {#sec-jacobian}
+
+To quantify the stretching and contracting we need the **Jacobian**, the matrix of first derivatives that gives the local linear action of the map. Differentiating the two components,
+$$
+J(x,y) = \begin{pmatrix}
+\dfrac{\partial x_{n+1}}{\partial x_n} & \dfrac{\partial x_{n+1}}{\partial y_n} \\[6pt]
+\dfrac{\partial y_{n+1}}{\partial x_n} & \dfrac{\partial y_{n+1}}{\partial y_n}
+\end{pmatrix}
+= \begin{pmatrix} -2 a x_n & 1 \\ b & 0 \end{pmatrix}.
+$$
+Its determinant is strikingly simple:
+$$
+\det J = (-2 a x_n)(0) - (1)(b) = -b ,
+$$
+**constant**, independent of where we are. The determinant of the Jacobian is the local factor by which the map scales areas (and its sign records orientation), so the Hénon map shrinks every area by the factor $|\det J| = b = 0.3$ at every step, everywhere, while reversing orientation (the minus sign). Iterating, a region of area $A_0$ has area $A_0\,(0.3)^n \to 0$: **the attractor has zero area**. Whatever it is, it is too thin to have area — and yet, as we shall see, too rich to be a mere curve.
+
+Because $\det J = -b \neq 0$, the Jacobian is everywhere invertible, and in fact the map itself can be inverted globally. From $y_{n+1}=b x_n$ we recover $x_n = y_{n+1}/b$; substituting into the first component gives $y_n$:
+$$
+x_n = \frac{y_{n+1}}{b}, \qquad y_n = x_{n+1} - 1 + \frac{a}{b^2}\,y_{n+1}^2 .
+$$
+The Hénon map is therefore a **diffeomorphism** of the plane — smooth, with a smooth inverse. This is the decisive difference from the logistic map, which was two-to-one and irreversible. Invertibility means two distinct states never collapse to one, so the layers of the folded filament remain forever distinct, however close they crowd.
+
+## Fixed points and the saddle structure {#sec-henon-fixed-points}
+
+Where are the fixed points? Setting $(x_{n+1},y_{n+1})=(x,y)$ gives $y=bx$ and $x = 1 - a x^2 + bx$, i.e. the quadratic
+$$
+a x^2 + (1-b)x - 1 = 0,
+\qquad
+x^\ast = \frac{(b-1) \pm \sqrt{(1-b)^2 + 4a}}{2a},
+$$
+with $y^\ast = b\,x^\ast$. For $a=1.4$, $b=0.3$ this yields two fixed points, one near the centre of the attractor and one well outside it. Their stability is governed by the eigenvalues of the Jacobian evaluated there, the roots of $\lambda^2 - (\operatorname{tr}J)\lambda + \det J = 0$, that is
+$$
+\lambda^2 + 2 a x^\ast \lambda - b = 0,
+\qquad
+\lambda = -a x^\ast \pm \sqrt{a^2 (x^\ast)^2 + b}.
+$$
+
+```{python}
+#| echo: true
+disc = (1 - b_h)**2 + 4*a_h
+xfix = np.array([((b_h-1) + np.sqrt(disc))/(2*a_h),
+                 ((b_h-1) - np.sqrt(disc))/(2*a_h)])
+yfix = b_h*xfix
+for xs, ys in zip(xfix, yfix):
+    lam = np.roots([1, 2*a_h*xs, -b_h])           # eigenvalues of J at (xs, ys)
+    kind = "saddle" if (np.abs(lam) > 1).any() and (np.abs(lam) < 1).any() else "node"
+    print(f"fixed point ({xs:+.4f}, {ys:+.4f}):  eigenvalues "
+          f"{lam[0]:+.4f}, {lam[1]:+.4f}   ->  {kind}")
+```
+
+Both fixed points are **saddles**: each has one eigenvalue larger than one in magnitude and one smaller, with product equal to $\det J = -b = -0.3$. The inner saddle sits *on* the attractor, and this is no accident. Near it, the map stretches along the eigendirection with $|\lambda|\approx 1.92$ and contracts along the one with $|\lambda|\approx 0.16$; the set traced out by following the expanding (unstable) direction outward — the saddle's *unstable manifold* — is precisely what fills in the attractor. The attractor is, in effect, the unstable manifold of this embedded saddle, folded back on itself forever. And because the saddle is unstable, no orbit can ever come to rest there: this is exactly why the dynamics never settles down.
+
+## The strange attractor: a fractal {#sec-strange-attractor}
+
+```{python}
+#| label: fig-stretch-fold
+#| fig-cap: "A small blob of initial conditions under repeated iteration. It is stretched into a thin filament, folded, stretched and folded again, and within a dozen steps is indistinguishable from the attractor — already showing the attractor's layered structure."
+#| code-fold: true
+n = 8000
+bx = rng.uniform(0.30, 0.55, n); by = rng.uniform(0.05, 0.25, n)
+snaps, X, Y = {}, bx.copy(), by.copy()
+for i in range(0, 13):
+    snaps[i] = (X.copy(), Y.copy()); X, Y = henon(X, Y)
+
+fig, ax = plt.subplots(2, 3, figsize=(10, 5.2))
+for a_, i in zip(ax.ravel(), [0, 1, 2, 3, 5, 12]):
+    xx, yy = snaps[i]; m = np.abs(xx) < 5
+    a_.scatter(xx[m], yy[m], s=2, color="#1f6feb", alpha=0.5)
+    a_.set_title(f"iteration {i}", fontsize=10, loc="left")
+    a_.set_xlim(-1.4, 1.4); a_.set_ylim(-0.45, 0.45); a_.set_aspect("equal")
+fig.suptitle("a blob of initial conditions, stretched and folded onto the attractor",
+             fontsize=11)
+fig.tight_layout()
+```
+
+@fig-stretch-fold shows the convergence in action: a tidy two-dimensional blob (iteration $0$) is pulled into a filament (iteration $1$), bent (iterations $2$–$3$), folded (iteration $5$), and by iteration $12$ has collapsed onto the attractor, already displaying its characteristic doubled-over bands. To see what those bands really are, we sample the attractor densely and magnify it.
+
+```{python}
+#| label: fig-fractal
+#| fig-cap: "The Hénon attractor and two successive magnifications. (a) the whole attractor, with its two fixed points and the two zoom boxes. (b) inside the blue box, the single strand resolves into several parallel curves. (c) inside the green box, each of *those* curves resolves into several more — the same layered structure at every scale. The attractor is self-similar: a fractal."
+#| code-fold: true
+K, steps, burn = 3000, 1700, 200
+X = xfix[0] + 0.01*rng.standard_normal(K)
+Y = yfix[0] + 0.01*rng.standard_normal(K)
+PXs, PYs = [], []
+for i in range(steps):
+    X, Y = henon(X, Y)
+    if i >= burn:
+        PXs.append(X.copy()); PYs.append(Y.copy())
+PX = np.concatenate(PXs); PY = np.concatenate(PYs)      # ~4.5M attractor points
+
+box1, box2 = (0.0, 0.45, 0.155, 0.21), (0.18, 0.30, 0.183, 0.195)
+inbox = lambda px, py, b: (px>=b[0]) & (px<=b[1]) & (py>=b[2]) & (py<=b[3])
+
+fig, ax = plt.subplots(1, 3, figsize=(12.5, 4.0))
+sub = rng.permutation(PX.size)[:600_000]
+ax[0].scatter(PX[sub], PY[sub], s=0.05, color="black", alpha=0.4)
+ax[0].plot(xfix, yfix, "o", color="#cf222e", ms=7)
+for b, c in [(box1, "#1f6feb"), (box2, "#2da44e")]:
+    ax[0].add_patch(plt.Rectangle((b[0], b[2]), b[1]-b[0], b[3]-b[2], fill=False, ec=c, lw=1.2))
+ax[0].set_title("(a) the Hénon attractor (+ fixed points)", fontsize=9.5, loc="left")
+ax[0].set_xlim(-1.4, 1.4); ax[0].set_ylim(-0.45, 0.45)
+
+m1 = inbox(PX, PY, box1)
+ax[1].scatter(PX[m1], PY[m1], s=0.3, color="black", alpha=0.5)
+ax[1].add_patch(plt.Rectangle((box2[0], box2[2]), box2[1]-box2[0], box2[3]-box2[2],
+                fill=False, ec="#2da44e", lw=1.2))
+ax[1].set_title("(b) zoom (blue box)", fontsize=9.5, loc="left")
+ax[1].set_xlim(box1[0], box1[1]); ax[1].set_ylim(box1[2], box1[3])
+
+m2 = inbox(PX, PY, box2)
+ax[2].scatter(PX[m2], PY[m2], s=0.6, color="black", alpha=0.6)
+ax[2].set_title("(c) zoom again (green box)", fontsize=9.5, loc="left")
+ax[2].set_xlim(box2[0], box2[1]); ax[2].set_ylim(box2[2], box2[3])
+for a_ in ax: a_.grid(False); a_.set_xlabel("x"); a_.set_ylabel("y")
+fig.tight_layout()
+```
+
+@fig-fractal is the payoff. At full scale (a) the attractor looks like a handful of smooth curves. Magnify a sliver of it (b) and each apparent curve splits into several parallel strands. Magnify one of *those* (c) and the splitting repeats: every strand is itself a bundle of strands, and would remain so however far we zoomed. This is the hallmark of a **fractal** — detailed structure on every scale, the whole echoed in each of its parts. Across the thin direction the attractor has the structure of a Cantor set: a curve in one direction, dust in the other.
+
+How do we attach a number to such an object? A line has dimension $1$ and a filled region dimension $2$; the Hénon attractor is somewhere between. The **box-counting dimension** captures this. Cover the plane with a grid of boxes of side $\varepsilon$, count the number $N(\varepsilon)$ that the set touches, and shrink $\varepsilon$. For a smooth curve $N(\varepsilon)\propto \varepsilon^{-1}$, for a filled patch $N(\varepsilon)\propto \varepsilon^{-2}$; in general $N(\varepsilon)\propto \varepsilon^{-D}$ defines the dimension
+$$
+D = \lim_{\varepsilon\to 0}\frac{\log N(\varepsilon)}{\log(1/\varepsilon)} .
+$$
+
+```{python}
+#| echo: true
+def box_count(px, py, eps):
+    cells = np.floor(np.stack([px/eps, py/eps], axis=1)).astype(np.int64)
+    return np.unique(cells, axis=0).shape[0]
+
+eps = 3.0 / 2.0**np.arange(3, 11)
+Ns  = np.array([box_count(PX, PY, e) for e in eps])
+D, _ = np.polyfit(np.log(1/eps[1:7]), np.log(Ns[1:7]), 1)   # slope over the scaling range
+print("box size eps :", np.round(eps, 4))
+print("boxes  N(eps):", Ns)
+print(f"box-counting dimension  D = {D:.3f}   (accepted value ~ 1.26)")
+```
+
+The slope comes out near $1.26$: the attractor is genuinely between a curve and a region. This reconciles the two facts we have established — it has **zero area** (so $D<2$) yet is **more than a curve** (so $D>1$). The non-integer dimension is not a numerical accident but a measured property of the geometry, and it ties back to the dynamics: a result we revisit in Part III, the Kaplan–Yorke relation, expresses $D$ in terms of the rates of stretching and contracting as $D = 1 + \lambda_1/|\lambda_2|$, where $\lambda_1>0$ and $\lambda_2<0$ are the attractor's Lyapunov exponents. Geometry and dynamics are two readings of the same thing.
+
+## Local linearisation and the signature of chaos {#sec-local-linearisation}
+
+Everything in this chapter can be read as the two-dimensional generalisation of the linear stability analysis of @sec-linear-stability. There the growth of a small error obeyed the scalar law $\varepsilon_{n+1}\approx F'(x^\ast)\varepsilon_n$; here it obeys the matrix law
+$$
+\boldsymbol\varepsilon_{n+1} \approx J(x_n,y_n)\,\boldsymbol\varepsilon_n,
+$$
+where $\boldsymbol\varepsilon$ is now a small displacement vector and $J$ the Jacobian. At the embedded saddle, $J$ is constant and has an eigenvalue of magnitude $1.92>1$, so displacements along its unstable eigendirection grow — which is why no trajectory settles, and why the slightest uncertainty about the state is amplified. Away from the fixed point $J$ changes from step to step, and the net stretching over many steps is governed not by a single matrix but by a *product* of Jacobians along the orbit — an object whose proper analysis, via the singular value decomposition, is the subject of Part III.
+
+We can now name the **signature of chaos** that the Hénon map displays in full, and that we will look for in real data. The motion is *deterministic* and *bounded*; it is *aperiodic*, never exactly repeating; it shows *sensitive dependence on initial conditions*, so that a positive largest Lyapunov exponent stretches nearby states apart; and it lives on a *fractal attractor* of non-integer dimension, the geometric fossil of endless stretching and folding. The logistic map showed us this signature in one dimension, where stretching forced an irreversible fold; the Hénon map shows it in two, where stretching and contracting together build an invertible, infinitely layered attractor. With both the discrete pictures in hand, the next chapter turns to continuous flows — and to how a flow, too, can be reduced to a map.

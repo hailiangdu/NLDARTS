@@ -1,0 +1,255 @@
+---
+execute:
+  freeze: auto
+---
+
+# The Language of Dynamical Systems {#sec-language-dynamical-systems}
+
+```{python}
+#| echo: false
+#| warning: false
+import numpy as np
+import matplotlib.pyplot as plt
+from matplotlib.colors import ListedColormap
+
+plt.rcParams.update({
+    "figure.dpi": 130, "font.size": 11,
+    "axes.spines.top": False, "axes.spines.right": False,
+    "axes.grid": True, "grid.alpha": 0.25,
+})
+```
+
+Part II is spent in the mathematical house, where the truth really is out there. Its purpose is to build, on systems simple enough to understand completely, the intuition we will later carry back to real data. Everything starts with vocabulary. This chapter fixes the words — *state*, *dynamics*, *map*, *flow*, *orbit*, *fixed point*, *attractor*, *basin* — precisely enough that the later chapters can say something exact with them. The systems we use as examples recur throughout the book, so it is worth meeting them properly here.
+
+## State, state space, and dynamics {#sec-state-space}
+
+The **state** of a system is a complete description of it at an instant — everything you would need to know, right now, to determine its entire future under the dynamics. For a frictionless pendulum the state is the pair (angle, angular velocity): neither alone will do, since the same angle with different speeds leads to different futures. The set of all possible states is the **state space** (or phase space), and its dimension is the number of real numbers needed to specify a state. The pendulum's state space is two-dimensional; the logistic map's is the unit interval, one-dimensional; the Hénon map's is the plane.
+
+The **dynamics** is the rule that carries the state forward in time. For a deterministic system — the only kind we consider in this part — the rule together with an **initial condition** $x_0$ fixes the entire trajectory, with nothing left to chance. This deserves to be a slogan, because everything in Part II leans on it: *in a deterministic system, the present state determines the entire future.* If two trajectories ever share a state they share their whole future (and, when the dynamics is invertible, their whole past); deterministic trajectories therefore cannot cross one another in state space without coinciding.
+
+Two warnings, both developed later. First, "complete description" is an idealisation: for a real system the true state is usually enormous and inaccessible, and we observe only a lossy function of it (@sec-time-series-systems). Second, determinism is not predictability — knowing that the future is fixed by the present is of little practical use if we cannot measure the present well enough, as Part III will make painfully clear.
+
+## Maps and flows {#sec-maps-flows}
+
+Dynamical systems come in two flavours, according to whether time ticks or flows.
+
+A **map** advances the state in discrete steps. Writing the rule as $F$,
+$$
+x_{t+1} = F(x_t), \qquad t = 0, 1, 2, \dots
+$$
+The state after $t$ steps is the $t$-fold composition of $F$ with itself, the **iterate**
+$$
+x_t = F^t(x_0) = \underbrace{F\circ F \circ \cdots \circ F}_{t \text{ times}}(x_0),
+$$
+with the convention $F^0 = \mathrm{id}$. The superscript denotes *composition*, never a power: $F^2(x)$ means $F(F(x))$, not $F(x)^2$. Maps are our workhorse — the simplest deterministic systems that already show the full range of behaviour we care about, and, as we shall see, even continuous systems are profitably reduced to maps.
+
+A **flow** advances the state continuously, through an ordinary differential equation
+$$
+\frac{\mathrm{d}x}{\mathrm{d}t} = f(x), \qquad t \in \mathbb{R}.
+$$
+The system is **autonomous** because $f$ carries no explicit dependence on time; a non-autonomous system can always be made autonomous by adding time itself as a state variable. The solution through $x_0$ defines the **flow map** $\varphi_t$, with $\varphi_0(x_0)=x_0$ and $x(t)=\varphi_t(x_0)$. Flowing for $s$ and then for $t$ is the same as flowing for $s+t$,
+$$
+\varphi_{s+t} = \varphi_s \circ \varphi_t,
+$$
+the semigroup property — the continuous-time echo of $F^{s}\circ F^{t}=F^{s+t}$.
+
+For the flow to deserve the name "deterministic" we need its solutions to exist and to be unique: one initial condition, one trajectory.
+
+::: {.callout-note title="Existence and uniqueness (Picard–Lindelöf)"}
+If $f$ is continuous and Lipschitz in $x$ on a region — in particular, if it is continuously differentiable there — then through each initial condition there passes exactly one solution, at least for some interval of time. Uniqueness is what makes a flow deterministic: distinct trajectories never cross, and the state at any instant fixes the entire past and future. Every vector field in this book is smooth, so we take existence and uniqueness for granted; the reader should simply note that, for flows, determinism is a theorem rather than a definition.
+:::
+
+A map may or may not be **invertible**. If $F^{-1}$ exists, the orbit extends unambiguously backwards as well as forwards and we may speak of the full orbit $\{F^t(x_0): t \in \mathbb{Z}\}$; otherwise only the **forward orbit** $\{F^t(x_0): t \ge 0\}$ is defined, and several presents may share a single future. The logistic map is two-to-one and hence non-invertible — two values of $x_i$ give each $x_{i+1}$, as the parabola of @sec-det-stoch already showed — whereas the Hénon map of Chapter 5 is invertible. Flows, by uniqueness, are always invertible: $\varphi_{-t}$ undoes $\varphi_t$.
+
+Solving a flow on a computer means approximating $\varphi_t$ by small discrete steps — that is, replacing the flow by a map. A serviceable workhorse, used for every continuous system in this book, is the fourth-order Runge–Kutta scheme:
+
+```{python}
+def rk4_traj(f, x0, dt, n):
+    "Integrate dx/dt = f(x) from x0 for n steps of size dt (classic RK4)."
+    xs = np.empty((n+1, len(x0)))
+    x = np.asarray(x0, float); xs[0] = x
+    for k in range(n):
+        k1 = f(x); k2 = f(x + 0.5*dt*k1)
+        k3 = f(x + 0.5*dt*k2); k4 = f(x + dt*k3)
+        x = x + dt*(k1 + 2*k2 + 2*k3 + k4)/6.0
+        xs[k+1] = x
+    return xs
+```
+
+The wider lesson is structural, and we return to it in the chapter on flows: a flow can always be turned into a map, either by sampling it at fixed time intervals (a *time-$T$ map*) or by recording its crossings of a chosen surface (a *Poincaré map*). This is why a thorough understanding of maps buys us so much.
+
+## Orbits, fixed points, and periodic orbits {#sec-orbits-fixed-points}
+
+The **orbit** (or **trajectory**) through $x_0$ is simply the sequence of states the system visits — $x_0, x_1, x_2, \dots$ for a map, or the curve $\{\varphi_t(x_0)\}$ for a flow. The whole of dynamics is the study of what orbits do, and the simplest things they can do have names.
+
+A **fixed point** is a state that maps to itself,
+$$
+F(x^\ast) = x^\ast \quad\text{(map)}, \qquad f(x^\ast)=0 \quad\text{(flow)}.
+$$
+Placed there, the system stays there forever. The logistic map $F(x)=ax(1-x)$ has two fixed points, $x^\ast=0$ and $x^\ast=1-1/a$, found by solving $ax(1-x)=x$.
+
+A **periodic orbit** of period $p$ is a state that returns to itself after exactly $p$ steps and no fewer,
+$$
+F^p(x^\ast)=x^\ast, \qquad F^k(x^\ast)\neq x^\ast \ \text{ for } 0<k<p.
+$$
+The smallest such $p$ is the **prime period**, and a fixed point is just the case $p=1$. The defining equation makes a useful fact obvious: *the period-$p$ points of $F$ are exactly the fixed points of the iterate $F^p$.* To hunt for a 2-cycle of the logistic map, then, one solves $F^2(x)=x$ — a quartic whose four roots are the two fixed points together with the two points of the genuine 2-cycle.
+
+An **aperiodic orbit** never exactly repeats: it returns close to where it has been — we will call this *recurrence* in Part III — without ever closing up. The erratic logistic series of @sec-det-stoch was aperiodic, and bounded aperiodic orbits are the seed of chaos.
+
+Not all fixed and periodic points are alike: some attract nearby orbits, some repel them. The **cobweb** construction makes the difference visible. To iterate a one-dimensional map by hand, draw the graph $y=F(x)$ and the diagonal $y=x$; starting from a point on the diagonal, move vertically to the graph (this applies $F$) and then horizontally back to the diagonal (this resets $x$ to the new value), and repeat.
+
+```{python}
+#| label: fig-cobweb
+#| fig-cap: "Cobweb iteration of the logistic map. (a) at $a=2.8$ the staircase marches into the fixed point $x^\\ast=1-1/a\\approx 0.64$, which is *attracting*. (b) at $a=3.2$ that fixed point has become *repelling* and the orbit is captured by an attracting period-2 orbit — the small square."
+#| code-fold: true
+def cobweb(ax, a, x0=0.15, n=40, color="#1f6feb"):
+    g = np.linspace(0, 1, 500)
+    ax.plot(g, a*g*(1-g), "k", lw=1.3)                 # the map y = a x (1-x)
+    ax.plot(g, g, color="0.55", lw=1.0, ls="--")       # the diagonal y = x
+    x = x0
+    ax.plot([x, x], [0, a*x*(1-x)], color=color, lw=0.9, alpha=0.85)
+    for _ in range(n):
+        fx = a*x*(1-x)
+        ax.plot([x, fx], [fx, fx], color=color, lw=0.9, alpha=0.85)            # to diagonal
+        ax.plot([fx, fx], [fx, a*fx*(1-fx)], color=color, lw=0.9, alpha=0.85)  # to the map
+        x = fx
+    ax.set_xlim(0, 1); ax.set_ylim(0, 1); ax.set_aspect("equal")
+    ax.set_xlabel(r"$x_i$"); ax.set_ylabel(r"$x_{i+1}$")
+
+fig, ax = plt.subplots(1, 2, figsize=(8.4, 4.3))
+cobweb(ax[0], a=2.8, color="#1f6feb")
+xstar = 1 - 1/2.8
+ax[0].plot([xstar], [xstar], "o", color="black", ms=6)
+ax[0].set_title(r"(a) $a=2.8$: attracting fixed point", fontsize=10, loc="left")
+cobweb(ax[1], a=3.2, color="#cf222e")
+ax[1].set_title(r"(b) $a=3.2$: repelling fixed point, period-2 orbit", fontsize=10, loc="left")
+fig.tight_layout()
+```
+
+@fig-cobweb shows two cases. At $a=2.8$ the staircase converges to the fixed point $x^\ast\approx 0.64$: it is **attracting**, and orbits from a wide range of starts fall into it. At $a=3.2$ the same fixed point has turned **repelling** — the staircase spirals away — and the orbit is captured instead by an attracting period-2 orbit, the little square. *Why* the fixed point changes character at $a=3$, and what it does next, is the story of the next chapter; here we need only the qualitative vocabulary of attracting and repelling, and the technique of looking. (In one dimension the verdict is settled by the slope of $F$ at the point, the content of the linear stability analysis we develop in Chapter 4.)
+
+How rich even periodic structure can be is shown by the **doubling map** $F(x)=2x \bmod 1$: its rational points give periodic or eventually-periodic orbits, while every irrational point gives an aperiodic orbit. So in any interval, however small, periodic and aperiodic orbits sit densely intertwined — a first hint of the complexity to come.
+
+## Basins of attraction and attractors {#sec-basins-attractors}
+
+Run a dissipative system for a while and its transients die away, leaving the orbit on a smaller set that captures the long-term behaviour. Making this precise gives the two central ideas of the section.
+
+A region $R$ of state space is **forward-invariant**, or a **trapping region**, if the dynamics maps it into itself,
+$$
+F(R) \subseteq R,
+$$
+so an orbit that enters $R$ can never leave. Inside such a region the long-term motion is confined to the **attractor**, the set on which orbits eventually accumulate — informally, $\bigcap_{n\ge 0} F^n(R)$, what remains once the transient has been squeezed out. An attractor is **invariant**, $F(A)=A$: the dynamics shuffles it onto itself. (For flows one speaks instead of the $\omega$-limit set of an orbit, the set of points it approaches as $t\to\infty$; the idea is the same.)
+
+The **basin of attraction** of an attractor is the set of all initial conditions whose orbits end up on it. Different attractors have different basins, and the basins partition almost all of the state space.
+
+```{python}
+#| label: fig-phase-portraits
+#| fig-cap: "The two tamest attractors, for continuous systems. (a) a damped pendulum: every trajectory spirals into the rest state, a fixed-point attractor (the upright equilibria at $\\theta=\\pm\\pi$ are saddles). (b) the van der Pol oscillator: orbits from inside and outside are pulled onto one closed loop, a periodic attractor (limit cycle)."
+#| code-fold: true
+b = 0.3
+def pendulum(s):                       # theta'' + b theta' + sin theta = 0
+    th, om = s
+    return np.array([om, -b*om - np.sin(th)])
+
+mu = 1.5
+def vanderpol(s):                      # van der Pol oscillator
+    x, y = s
+    return np.array([y, mu*(1 - x*x)*y - x])
+
+fig, ax = plt.subplots(1, 2, figsize=(8.6, 4.3))
+
+for s0 in [(-2.8, 0.6), (2.8, -0.6), (0.0, 2.3), (0.0, -2.3),
+           (-1.6, 1.8), (1.6, -1.8), (2.2, 1.2), (-2.2, -1.2)]:
+    tr = rk4_traj(pendulum, s0, 0.02, 1600)
+    ax[0].plot(tr[:, 0], tr[:, 1], lw=0.8, color="#1f6feb", alpha=0.8)
+ax[0].plot([0], [0], "o", color="black", ms=7, label="stable equilibrium")
+ax[0].plot([np.pi, -np.pi], [0, 0], "x", color="#cf222e", ms=8, mew=2, label="saddle")
+ax[0].set_title("(a) damped pendulum: a fixed-point attractor", fontsize=9.5, loc="left")
+ax[0].set_xlabel(r"$\theta$"); ax[0].set_ylabel(r"$\omega=\dot\theta$")
+ax[0].legend(fontsize=8, frameon=False, loc="upper right"); ax[0].set_xlim(-np.pi-0.3, np.pi+0.3)
+
+for s0 in [(0.05, 0.0), (3.0, 0.0), (-3.0, 1.5), (0.0, 3.0)]:
+    tr = rk4_traj(vanderpol, s0, 0.01, 3000)
+    ax[1].plot(tr[:1200, 0], tr[:1200, 1], lw=0.6, color="0.6", alpha=0.7)   # transient
+    ax[1].plot(tr[2000:, 0], tr[2000:, 1], lw=1.4, color="#cf222e")          # on cycle
+ax[1].plot([0], [0], "o", mfc="white", mec="black", ms=6, label="unstable equilibrium")
+ax[1].set_title("(b) van der Pol: a periodic attractor", fontsize=9.5, loc="left")
+ax[1].set_xlabel(r"$x$"); ax[1].set_ylabel(r"$y=\dot x$")
+ax[1].legend(fontsize=8, frameon=False, loc="upper right")
+fig.tight_layout()
+```
+
+@fig-phase-portraits shows the two tamest kinds of attractor. In panel (a), every trajectory of a damped pendulum spirals into the state "hanging straight down, at rest" — a single **fixed-point attractor**, with essentially the whole plane as its basin (the upright equilibria at $\theta=\pm\pi$ are saddles, which repel). In panel (b), the van der Pol oscillator pulls every orbit, whether it starts inside or outside, onto one closed loop — a **limit cycle**, a **periodic attractor**, again with almost the entire plane as its basin. Beyond these lie quasiperiodic attractors (motion on a torus, never quite closing) and the **strange (chaotic) attractors** of the next two chapters, on which the motion is aperiodic and forever sensitive to its starting point.
+
+When a system has several attractors, the question "where will this orbit end up?" is answered by "which basin did it start in?"
+
+```{python}
+#| label: fig-basins
+#| fig-cap: "Basins of attraction of a damped Duffing oscillator $\\dot x = y,\\ \\dot y = x - x^3 - \\delta y$ with $\\delta=0.3$. Each starting state is coloured by which of the two rest positions, $(\\pm 1,0)$, it falls into. The basins interlock in an S-shape, separated by a smooth boundary (the stable manifold of the saddle at the origin)."
+#| code-fold: true
+delta = 0.30
+G = 240
+xs = np.linspace(-2, 2, G); ys = np.linspace(-2, 2, G)
+X, Y = np.meshgrid(xs, ys)
+dt, nstep = 0.02, 2000
+for _ in range(nstep):                          # vectorised RK4 over the whole grid
+    def fX(X, Y): return Y, (X - X**3 - delta*Y)
+    k1x, k1y = fX(X, Y)
+    k2x, k2y = fX(X + 0.5*dt*k1x, Y + 0.5*dt*k1y)
+    k3x, k3y = fX(X + 0.5*dt*k2x, Y + 0.5*dt*k2y)
+    k4x, k4y = fX(X + dt*k3x,     Y + dt*k3y)
+    X = X + dt*(k1x + 2*k2x + 2*k3x + k4x)/6.0
+    Y = Y + dt*(k1y + 2*k2y + 2*k3y + k4y)/6.0
+
+basin = (X > 0).astype(int)                     # 1 -> (+1,0); 0 -> (-1,0)
+fig, ax = plt.subplots(figsize=(5.2, 4.6))
+cmap = ListedColormap(["#ffd6d6", "#cfe3ff"])
+ax.imshow(basin, extent=[-2, 2, -2, 2], origin="lower", cmap=cmap, aspect="equal")
+ax.plot([1], [0], "o", color="#1f6feb", ms=8, label=r"attractor $(+1,0)$")
+ax.plot([-1], [0], "o", color="#cf222e", ms=8, label=r"attractor $(-1,0)$")
+ax.plot([0], [0], "x", color="black", ms=9, mew=2, label="saddle $(0,0)$")
+ax.set_xlabel(r"$x(0)$"); ax.set_ylabel(r"$\dot x(0)$")
+ax.set_title("Basins of attraction (damped Duffing)", fontsize=10, loc="left")
+ax.legend(fontsize=8, frameon=True, loc="upper left", facecolor="white", framealpha=0.85)
+ax.grid(False)
+fig.tight_layout()
+```
+
+@fig-basins colours the starting states of a damped Duffing oscillator by which of its two resting positions they fall into. The two basins interlock in an S-shaped pattern, separated by a smooth boundary. Two points either side of that boundary, however close, have opposite fates. For this gently damped system the boundary is a tidy curve; in other systems basin boundaries can be **fractal**, so that arbitrarily small uncertainty about the initial condition leaves the eventual outcome genuinely in doubt — a first glimpse of the sensitivity Part III is about.
+
+## From orbits to observations {#sec-orbits-observations}
+
+All of the above lives in the system's state space, which for a real system we can neither fully write down nor directly see. What we get instead, as @sec-time-series-systems insisted, is a time series — a lossy, noisy reading of the orbit,
+$$
+s_t = h(x_t) + \eta_t.
+$$
+The data are a **shadow** of the orbit: a projection of motion in a high-dimensional state space onto the one or two numbers an instrument reports, blurred by observational noise (and, when the system itself is buffeted, by dynamical noise — two different things, as we were careful to separate). The logistic return map of @sec-det-stoch was a happy case in which the shadow, replotted in the right coordinates, revealed the rule exactly; in general the projection hides the geometry, and a central problem of Part IV — solved, remarkably, by Takens' theorem — is to reconstruct the shape of the orbit from its shadow.
+
+Two consequences are worth carrying forward. The geometry we are building intuition for — fixed points, cycles, attractors, basins — is a property of the *system*, not of the data; the data only hint at it. And there is no such thing as a noise-free observation. Even a purely deterministic model, run on a real computer, is not exempt — for a reason interesting in its own right.
+
+## A note on digital computers as finite-state machines {#sec-finite-state}
+
+We reason about maps and flows as if they acted on the continuum of real numbers. A computer does no such thing. Floating-point arithmetic offers only finitely many representable values, so the computer's state space, however vast, is a **finite set**. A deterministic rule on a finite set has no room to be aperiodic: with only finitely many states available, some state must eventually recur, and once a state recurs the orbit repeats from then on. By this pigeonhole argument, **every orbit computed in finite precision is eventually periodic** — there are no genuinely aperiodic orbits on a computer, only transients followed by cycles whose length cannot exceed the number of representable states.
+
+We can watch it happen by deliberately coarsening the precision. Iterating the logistic map at $a=4$, but rounding each value to a fixed number of decimals, forces the orbit onto a finite grid, so a cycle must appear:
+
+```{python}
+def detect_cycle(a=4.0, x0=0.1, decimals=3, maxN=10_000_000):
+    "Iterate the logistic map on a rounded grid; return (preperiod, period)."
+    seen, x, i = {}, round(x0, decimals), 0
+    while x not in seen and i < maxN:
+        seen[x] = i
+        x = round(a*x*(1 - x), decimals)
+        i += 1
+    pre = seen[x]
+    return pre, i - pre
+
+print("Logistic map (a=4, x0=0.1) under rounding:")
+for d in [2, 3, 4, 5]:
+    pre, per = detect_cycle(decimals=d)
+    print(f"  {d} decimals  ->  preperiod {pre:>5},  period {per:>5}")
+```
+
+The exact figures depend intricately, even capriciously, on the rounding rule — at three and four decimals the orbit happens to stumble onto the fixed point $x^\ast=0.75$ (where $4\cdot 0.75\cdot 0.25 = 0.75$) and sticks there forever, giving period $1$ — but a cycle always appears, and its length is capped by the size of the grid. In ordinary double precision the grid in $[0,1]$ holds on the order of $10^{15}$ points, so the guaranteed cycle is astronomically long and never seen in practice: the orbit *looks* aperiodic for any feasible run. The mathematics promises chaos on the continuum; the machine delivers a very long transient into a cycle.
+
+Why, then, trust anything a computer tells us about a chaotic system? The reassurance comes from **shadowing**, a theme we develop in Part VI. Although the computed orbit is not the true orbit — errors are amplified, as Part III explains — there often exists a genuine orbit of the system that stays close to the computed one for a long time. The computed trajectory is a faithful *shadow* of *some* true trajectory, even if not the one we set out to follow; for studying the geometry of an attractor that is usually enough. The gap between the continuous idealisation and the finite computation is real, but it is bridgeable, and knowing it is there is part of the vigilance this book asks for.

@@ -1,0 +1,129 @@
+# This Book {#sec-this-book}
+
+> *All theorems are true. All models are wrong. All data are inaccurate. What are we to do?*
+
+This book grows out of a course with a deliberately unsettling epigraph. The three claims above look like a counsel of despair. They are meant instead as the honest starting point for anyone who uses mathematics and data to say something about the real world. The aim is practical: to help you deal with real data, to sharpen your scepticism about what passes for "reliable" modelling in practice, and to widen the toolbox you carry — to include nonlinear techniques, deterministic and stochastic alike, guided throughout by dynamical insight. Put briefly, the aim is to get you to think before you compute, and perhaps afterwards too.
+
+This opening chapter sets out what the book is trying to do and the attitude it asks you to bring. It contains almost no mathematics; that begins in the next chapter. What it contains instead is the argument that organises everything else.
+
+## The modeller's predicament
+
+Take the epigraph one clause at a time.
+
+**All theorems are true.** Mathematics offers certainty, but it is *conditional* certainty. A theorem holds exactly — given its hypotheses. The difficulty is that the hypotheses we would need (linearity, stationarity, Gaussian errors, a perfectly known model) almost never hold exactly for an actual system. The certainty is genuine, but it is certainty about an idealisation, not about the world. Knowing a theorem cold is no protection if the world declines to satisfy its premises.
+
+**All models are wrong.** This is George Box's famous dictum, and it is usually softened at once into the comfortable corollary that *some are useful*. We will be more careful. Usefulness is not a birthright a model carries; it must be earned, for a stated purpose, against evidence. A model may be wrong in ways that are harmless for one decision and ruinous for another, and the same model can be both at once. "Useful" is a verdict, not an assumption.
+
+**All data are inaccurate.** Every measurement carries uncertainty about the "true" value. Data are finite and discrete — very often literally integers — and they are frequently corrupted in ways the file does not advertise. The number stored in the file is not the value of the world; it is the end of a long chain of instrument, rounding, transcription, and choice. We will treat the gap between *the system*, *the observations*, and *the model* as a central fact rather than a nuisance to be assumed away.
+
+The predicament, then, is this: certainty lives only in a mathematical world we do not inhabit, while the models and data we actually possess are flawed. Two easy exits beckon. One is to retreat into pure mathematics, where every theorem is true and nothing is at stake. The other is to compute regardless, treating convenient assumptions as if they were facts. This book takes neither exit.
+
+## Two houses
+
+It helps to picture the subject as a quarrel between two houses, each with a slogan borrowed — only half in jest — from popular culture.
+
+The first house belongs to **mathematics**, and its slogan is *the truth is out there*. Here there is a true system; theorems describe it exactly; the deterministic dynamical systems of Parts II and III are objects we can, in principle, know completely — every fixed point, every attractor, every rate of error growth.
+
+The second house belongs to **physics** — and to the statistician who must work with real systems — and its slogan is *there is no spoon*. For an actual system we never possess the true dynamics. The only dynamical system we have is our model; the truth is not, for our purposes, out there to be had. We will state this bluntly in a later chapter: the only dynamical system we have is our model(s).
+
+The statistician's peculiar privilege is the freedom to move between the two houses. We can take the complete understanding available in the mathematical house — how an infinitesimal uncertainty grows in a chaotic map, why a positive Lyapunov exponent need not imply that tomorrow is unpredictable — and carry it across to the physical house, where all we really have is noisy data and an imperfect model. This crossing is the central manoeuvre of the book. Parts II and III build intuition where the truth is out there; from Part IV onward we cross to where it is not, taking that intuition with us.
+
+```{mermaid}
+%%| label: fig-two-houses
+%%| fig-cap: "The arc of the book: from the house where the truth is out there to the house where it is not. The point of the first is to equip us for the second."
+flowchart LR
+  A["The maths house<br/>— the truth is out there —<br/>deterministic systems we<br/>can know completely<br/>(Parts II–III)"]
+  B["The physics house<br/>— there is no spoon —<br/>real data and imperfect<br/>models (Parts IV–VIII)"]
+  A -- "carry the dynamical insight across" --> B
+```
+
+## What the analysis of time series is for
+
+The analysis of a time series can aim to *understand* a process, to *model* it, to *forecast* it, or to *support a decision* that turns on it. These are four different jobs, and they call for four different sets of tools. A great deal of confusion in practice comes from reaching for a tool suited to one job while attempting another.
+
+One distinction deserves emphasis at the outset: the questions involved in *analysing the past* differ in kind from those involved in *predicting the future*. A model can fit the historical record beautifully and forecast badly; a model can forecast usefully while offering little by way of explanation. Goodness of fit is not a single virtue, and "the model explains the data" is not the same claim as "the model will predict the data." We return to this repeatedly, and most sharply in the chapters on forecast evaluation, where we insist that the goal is not to declare a forecast right or wrong but to determine *which forecasting system is better, and by how much*.
+
+A second theme is already audible here and will recur throughout: the word **model** means different things to different people. To one community a model is a hypothesis about mechanism; to another, a device for generating plausible data; to a third, a tuned black box whose only job is to predict. These are not minor terminological differences — the disagreements about what a model *is*, and what it *should be*, shape what counts as success. For now, simply notice that the disagreement is real.
+
+## A roadmap
+
+The book moves through the following terrain, and the parts that follow take each stretch in turn.
+
+We develop, first, a **mathematical language** for talking about physical processes — *dynamical systems theory*: simple mathematical systems; determinism, randomness, and chaos; actual dynamical systems; and predictability. We then assemble a **statistical toolbox** for analysing data from such processes — *time series analysis*: the nature of data, stationarity, hypothesis testing, the classical linear models, and the diagnostics that expose nonlinear structure. With those in hand we explore **models, simulations, and predictions** of a dynamical system — *time series modelling*: reconstructing a system's state from scalar observations, and building both deterministic and stochastic predictors. We turn next to **uncertainty quantification** and the **recognition of model discrepancy**: ensembles, shadowing trajectories, and tests that reveal when a model simply cannot keep pace with the data. We then take up **forecast interpretation and evaluation**: moving from point forecasts to predictive distributions, and confronting the surprisingly subtle problem of scoring a probabilistic forecast honestly. Finally we sketch the connections to **machine learning** and glance at more advanced topics such as **data assimilation**.
+
+Throughout, the intention is to discuss and criticise aspects across the board. This is not a catalogue of recipes; it is an argument about how to practise.
+
+## What to take away
+
+If the book succeeds, you will leave it with several things.
+
+- *A more general, geometric view of (nonlinear) time series* — the habit of seeing a series not merely as a column of numbers but as the shadow cast by motion on an attractor.
+- *An expanded toolkit* for analysing data from nonlinear systems, nonlinear models of actual systems, and the observations and forecasts that connect them — deterministic and stochastic, with dynamical insight woven through.
+- *A focus on information content and model inadequacy* — the discipline of asking not "does the model fit?" but "how much information does this forecast actually carry, and where, precisely, does this model fail?"
+- *A better understanding* of the deterministic nonlinear dynamical system and its descriptive statistics; of the implications that nonlinearity holds for statistical analysis, model building, and forecasting of actual systems; of the interpretation and use of probabilistic forecasts; and of the competing beliefs about what a model is and should be.
+
+And, above everything, one disposition: **be more vigilant**. The habits this book tries to cultivate are sceptical ones. That makes it worth pausing over the opposite habit — the comfortable phrases we use to *avoid* scepticism.
+
+## The Modeller's Mantra
+
+Every working modeller has heard, and most of us have at some weak moment recited, a familiar set of phrases used to justify carrying on with a model or a method in full knowledge of its flaws. Taken one at a time, each sounds reasonable. Taken together they form what we might call the **Modeller's Mantra**: a liturgy of reassurance that lets dubious output pass without examination.
+
+::: {.callout-note title="The Modeller's Mantra"}
+- *This is the best available information, so it must be of value.*
+- *This is better than nothing.*
+- *Everyone knows the limitations; everyone understands these assumptions.*
+- *No one has proven this is wrong.*
+- *There is no systematic error on average — and any systematic error is handled in the post-processing.*
+- *Normality is always a good first approximation; in the limit it has to be normal.*
+- *Everyone makes this approximation.*
+- *The users demand this; if we don't supply it they will only do it themselves — or buy it from some cowboy.*
+- *Refusing to use a model is still using a model.*
+- *No model is perfect, but none is useless if interpreted correctly.*
+- *This model is based on fundamental physics; the probabilities follow from the latest Bayesian statistics.*
+- *Think of the damage a decision-maker might do without these numbers.*
+- *Things will get better with time; we are making real progress.*
+- *You have to start somewhere. What else can we do? It might work — can you deny that?*
+- *We are following the science.*
+:::
+
+The mantra is dangerous not because every line is always false — several contain a grain of truth — but because the lines are used as *substitutes* for thinking: incantations that close an inquiry rather than claims that survive one. They are worth taking seriously enough to see why they fail.
+
+**Appeals to relative quality.** That information is "the best available," or "better than nothing," tells us nothing about whether it is good enough for the decision in front of us. "Better than nothing" quietly assumes the alternative is nothing — when often the real alternative is an honest statement of uncertainty, which can be far more valuable than confident noise.
+
+**Appeals to consensus.** That "everyone makes this approximation" is not evidence that the approximation is sound; it may mean only that an error is widely shared. And "everyone knows the limitations" is usually false in the way that matters: the limitations are known to a few specialists and promptly forgotten by the many who consume the output downstream.
+
+**Appeals to the absence of disproof.** "No one has proven this is wrong" inverts the burden of proof. A model is not validated by our failure to refute it, least of all when it has scarcely been tested. Probabilistic forecasts are especially slippery here: as we will see, they can be extremely hard to prove wrong on any finite record — which is a reason for humility, not for confidence.
+
+**Appeals to normality and to the limit.** Gaussianity is beloved because it is preserved under linear maps — a genuinely useful fact we will rely on more than once. But nonlinear dynamics routinely produces strongly non-Gaussian, multimodal, even fractal distributions, and assuming normality "to start with" can throw away precisely the structure that carries the information. The phrase "in the limit" is doing heavy lifting; we rarely live in the limit.
+
+**Appeals to demand and to commerce.** Demand for a number is not evidence that the number is meaningful. Manufacturing spurious precision because it was asked for, or because a competitor would supply it anyway, is an abdication of professional responsibility, not a discharge of it.
+
+**The "you cannot refuse" move.** "Refusing to use a model is still using a model." There is a real point here — inaction is itself a choice. But it is sophistry to conclude that, because one cannot avoid choosing, any particular choice is thereby justified. The honest response to a question one cannot answer well is to say so, and to explain why.
+
+**Appeals to pedigree.** "This is based on fundamental physics"; "the probabilities follow from the latest Bayesian statistics"; "we are following the science." The pedigree of a method does not transfer to its output. A model resting on impeccable physics can still be wrong about the system through unresolved scales, mis-specified parameters, or uncertain initial conditions; Bayesian machinery can be flawless and still deliver nonsense if the prior or the likelihood misdescribes the world. "Following the science" is a slogan, not a method.
+
+**The defeatist close.** "You have to start somewhere"; "what else can we do?"; "it might work — can you deny that?" These are the hardest to resist, because they appeal to our wish to be useful. But "we must do something" does not entail "this is the something we should do." Starting somewhere is fine; mistaking the starting point for the destination is not.
+
+None of this argues for paralysis. Refusing every model and declining every question is itself a stance, and usually a poor one. The argument is for honesty — for letting each phrase be examined rather than chanted, for telling apart the cases where "better than nothing" is true from the cases where it is a comforting fiction, and for saying plainly when we do not know. In this book scepticism is a skill to be practised, not a mood to be indulged.
+
+## Further reading
+
+A short shelf accompanies this course; each title repays the time.
+
+- @chatfield2003analysis and @chatfield2005ts — accessible, authoritative entry points to classical (mostly linear) time series analysis.
+- @kantz2004nonlinear — the standard reference for *nonlinear* time series analysis, and close in spirit to much of this book.
+- @ott1996coping — a collection on analysing and exploiting chaotic data.
+- @smith2007chaos — a short, lucid introduction to chaos and predictability; an ideal companion to Parts II–III.
+- @tsay2002financial — a thorough treatment of financial time series, including the volatility models we meet in Part V.
+
+A word of caution. Much of this material is summarised, with varying fidelity, on the open web and by large language models. These can be useful for orientation, but do not believe everything you read there — verify claims against primary sources, and treat confident prose as a hypothesis rather than a conclusion.
+
+## The choice
+
+We end where the course ends its first meeting, with a borrowed metaphor.
+
+> *"Remember that all I am offering is the truth. Nothing more."* — Morpheus
+
+You can take the blue pill: the lecture ends, you wake in your bed, and you go on happily doing mathematics, where every theorem is true and nothing is at stake. Or you can take the red pill, and try to give coherent statistical advice in the full knowledge that all models are wrong.
+
+This book is the red pill.
